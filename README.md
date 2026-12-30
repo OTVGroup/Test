@@ -217,18 +217,6 @@
       .field.full {
         grid-column: 1/-1;
       }
-      .row {
-        display: flex;
-        gap: 8px;
-      }
-      .row input {
-        flex: 1;
-        min-width: 0;
-      }
-      .row button {
-        white-space: nowrap;
-        flex-shrink: 0;
-      }
       .actions {
         display: flex;
         gap: 8px;
@@ -252,10 +240,28 @@
         margin: 0;
       }
 
+      /* Preview pills in form */
+      .preview-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .tpl-chip {
+        font:
+          12px ui-monospace,
+          monospace;
+        background: #0c1017;
+        border: 1px solid #2d3c52;
+        color: #9fb9e2;
+        padding: 4px 8px;
+        border-radius: 7px;
+      }
+
       /* Cards */
       .cards {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
         gap: 12px;
       }
       .item {
@@ -272,18 +278,9 @@
         align-items: center;
         flex-wrap: wrap;
       }
-      .id {
-        font:
-          13px ui-monospace,
-          monospace;
-        color: #9fb9e2;
-        overflow-wrap: anywhere;
-        margin-top: 10px;
-        font-weight: 600;
-      }
       .songs {
-        color: #c1c9d5;
-        font-size: 13px;
+        color: #d8e1ee;
+        font-size: 13.5px;
         margin: 10px 0;
         white-space: pre-line;
         max-height: 110px;
@@ -292,6 +289,49 @@
         border: 1px solid #1e2633;
         border-radius: 8px;
         padding: 8px 10px;
+      }
+      .tpl-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin: 8px 0;
+      }
+      .tpl-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        background: #0c1017;
+        border: 1px solid #1e2633;
+        border-radius: 8px;
+        padding: 6px 8px;
+        font:
+          12px ui-monospace,
+          monospace;
+        color: #9fb9e2;
+      }
+      .tpl-row .tpl-id {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .tpl-row .tpl-btns {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        flex-shrink: 0;
+      }
+      .tpl-row button {
+        padding: 3px 7px;
+        font-size: 11px;
+        border-radius: 6px;
+        font-family: system-ui, sans-serif;
+      }
+      .tpl-row a {
+        color: var(--accent);
+        text-decoration: none;
+        font-family: system-ui, sans-serif;
+        font-size: 11.5px;
       }
       .itemactions {
         display: flex;
@@ -470,6 +510,9 @@
           min-height: 44px;
           font-size: 14.5px;
         }
+        .tpl-row button {
+          min-height: 30px;
+        }
         .actions button {
           flex: 1;
         }
@@ -520,7 +563,7 @@
           <div class="logo">OTV</div>
           <div>
             <div class="h1">CapCut ID Library</div>
-            <div class="sub">OTVGroup · Quản lý ID mẫu CapCut</div>
+            <div class="sub">OTVGroup · Quản lý mẫu CapCut theo URL</div>
           </div>
         </div>
         <div class="status" id="connectionStatus">Chưa kết nối Drive</div>
@@ -538,38 +581,29 @@
       <!-- TAB 1: LƯU MẪU -->
       <section class="page active" id="page-save">
         <div class="panel">
-          <h2 id="formTitle">Thông tin mẫu CapCut</h2>
+          <h2 id="formTitle">Thông tin bài / mẫu CapCut</h2>
           <form id="recordForm">
             <div class="grid">
-              <div class="field">
-                <label for="templateId">ID mẫu CapCut *</label>
-                <div class="row">
-                  <input
-                    id="templateId"
-                    required
-                    inputmode="numeric"
-                    placeholder="7724333513515846932"
-                  />
-                  <button type="button" id="checkFormBtn">Kiểm tra</button>
-                </div>
-                <div id="checkFormResult"></div>
-              </div>
               <div class="field">
                 <label for="category">Phân loại *</label>
                 <select id="category"></select>
               </div>
-
-              <div class="field">
-                <label for="templateUrl">Đường dẫn mẫu</label>
-                <input
-                  id="templateUrl"
-                  type="url"
-                  placeholder="https://www.capcut.com/template-detail/..."
-                />
-              </div>
               <div class="field">
                 <label for="collectedAt">Ngày thu thập</label>
                 <input id="collectedAt" type="date" />
+              </div>
+
+              <div class="field full">
+                <label for="templateUrls"
+                  >Đường dẫn mẫu CapCut (mỗi dòng 1 link URL đầy đủ — tự tách
+                  ID)</label
+                >
+                <textarea
+                  id="templateUrls"
+                  rows="2"
+                  placeholder="https://www.capcut.com/template-detail/7724333513515846932&#10;https://www.capcut.com/template-detail/..."
+                ></textarea>
+                <div id="urlPreview" class="preview-list"></div>
               </div>
 
               <div class="field full">
@@ -589,11 +623,13 @@
               <button class="primary" type="submit" id="saveButton">
                 Lưu mẫu
               </button>
+              <button type="button" id="checkFormBtn">Kiểm tra các link</button>
               <button type="button" id="resetButton">Làm mới</button>
               <button type="button" id="cancelEdit" class="hidden">
                 Hủy sửa
               </button>
             </div>
+            <div id="checkFormResult"></div>
             <div id="formMessage"></div>
           </form>
         </div>
@@ -613,14 +649,14 @@
             <input
               class="wide"
               id="searchInput"
-              placeholder="Tìm bài hát, ID, ghi chú..."
+              placeholder="Tìm bài hát, ID, URL, ghi chú..."
             />
             <select id="filterCategory"></select>
             <select id="sortMode">
               <option value="song">Bài hát A–Z</option>
               <option value="track">Track List trước</option>
               <option value="date">Mới nhất</option>
-              <option value="id">ID A–Z</option>
+              <option value="id">ID đầu A–Z</option>
             </select>
             <select id="sortSongMode">
               <option value="first">Bài đầu tiên</option>
@@ -628,9 +664,9 @@
             </select>
           </div>
           <div class="statrow">
-            <div class="stat"><b id="totalCount">0</b> mẫu</div>
+            <div class="stat"><b id="totalCount">0</b> bài/bản ghi</div>
+            <div class="stat"><b id="tplTotalCount">0</b> mẫu (ID)</div>
             <div class="stat"><b id="trackCount">0</b> Track List</div>
-            <div class="stat"><b id="songCount">0</b> bài hát</div>
             <div class="stat"><b id="liveCount">0</b> sống</div>
           </div>
           <div id="batchCheckMessage"></div>
@@ -749,6 +785,33 @@
             ? `<div class="notice ${type}">${esc(text)}</div>`
             : "");
 
+        const extractIdFromUrl = (raw) => {
+          const s = String(raw || "").trim();
+          if (!s) return "";
+          const m =
+            s.match(/\/template-detail\/(\d{6,})/i) ||
+            s.match(/[?&](?:template_id|id)=(\d{6,})/i) ||
+            s.match(/\/(\d{10,})/);
+          return m ? m[1] : "";
+        };
+
+        const parseUrlsText = (text) => {
+          const lines = String(text || "")
+            .split(/\r?\n/)
+            .map((l) => l.trim())
+            .filter(Boolean);
+          const seen = new Set();
+          const out = [];
+          for (const url of lines) {
+            const id = extractIdFromUrl(url);
+            if (id && !seen.has(id)) {
+              seen.add(id);
+              out.push({ id, url });
+            }
+          }
+          return out;
+        };
+
         const catOpts =
           `<option value="Thường A-Z">Thường A-Z</option>` +
           `<optgroup label="Track List">${TRACK_CATEGORIES.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join("")}</optgroup>` +
@@ -763,6 +826,35 @@
           el.textContent = text;
         };
 
+        const getTemplates = (r) => {
+          if (Array.isArray(r.templates) && r.templates.length) {
+            return r.templates
+              .map((t) => {
+                const url = String(t.url || "").trim();
+                const id = String(t.id || extractIdFromUrl(url)).trim();
+                return id
+                  ? {
+                      id,
+                      url:
+                        url || `https://www.capcut.com/template-detail/${id}`,
+                    }
+                  : null;
+              })
+              .filter(Boolean);
+          }
+          const url = String(r.url || "").trim();
+          const id = String(r.id || extractIdFromUrl(url)).trim();
+          if (id && /^\d+$/.test(id)) {
+            return [
+              {
+                id,
+                url: url || `https://www.capcut.com/template-detail/${id}`,
+              },
+            ];
+          }
+          return [];
+        };
+
         const clean = (r) => {
           let category = String(r.category || "Thường A-Z").trim();
           if (category === "Thường") category = "Thường A-Z";
@@ -773,14 +865,24 @@
             category = found || "Thường A-Z";
           }
           if (!VALID_CATEGORIES.includes(category)) category = "Thường A-Z";
+
+          const templates = getTemplates(r);
+          const primaryId = String(
+            r.id ||
+              (templates[0] && templates[0].id) ||
+              "rec_" + Date.now() + "_" + Math.floor(Math.random() * 1e4),
+          ).trim();
+
           const out = {
-            id: String(r.id ?? "").trim(),
+            id: primaryId,
             category,
             songs: Array.isArray(r.songs)
               ? r.songs.map((v) => String(v).trim()).filter(Boolean)
               : [],
+            templates,
           };
-          ["url", "collectedAt", "notes"].forEach((k) => {
+          if (templates[0]?.url) out.url = templates[0].url;
+          ["collectedAt", "notes"].forEach((k) => {
             if (r[k] != null && String(r[k]).trim())
               out[k] = String(r[k]).trim();
           });
@@ -791,7 +893,10 @@
           try {
             const d = JSON.parse(localStorage.getItem(DB_KEY) || "null");
             records = (Array.isArray(d) ? d : d?.records || [])
-              .filter((r) => r && r.id != null)
+              .filter(
+                (r) =>
+                  r && (r.id != null || r.songs?.length || r.templates?.length),
+              )
               .map(clean);
           } catch {
             records = [];
@@ -819,6 +924,16 @@
         document
           .querySelectorAll("[data-tab]")
           .forEach((b) => (b.onclick = () => switchTab(b.dataset.tab)));
+
+        const updateUrlPreview = () => {
+          const tpls = parseUrlsText($("templateUrls").value);
+          $("urlPreview").innerHTML = tpls.length
+            ? tpls
+                .map((t) => `<span class="tpl-chip">ID: ${esc(t.id)}</span>`)
+                .join("")
+            : "";
+        };
+        $("templateUrls").addEventListener("input", updateUrlPreview);
 
         function jsonp(url) {
           return new Promise((res, rej) => {
@@ -902,52 +1017,76 @@
 
         function resetForm() {
           $("recordForm").reset();
-          $("templateId").readOnly = false;
           $("collectedAt").value = today();
           $("category").value = "Thường A-Z";
           editingId = null;
-          $("formTitle").textContent = "Thông tin mẫu CapCut";
+          $("formTitle").textContent = "Thông tin bài / mẫu CapCut";
           $("saveButton").textContent = "Lưu mẫu";
           $("cancelEdit").classList.add("hidden");
+          $("urlPreview").innerHTML = "";
           msg("formMessage", "");
           msg("checkFormResult", "");
         }
 
         $("checkFormBtn").onclick = async () => {
-          const id = $("templateId").value.trim();
-          if (!id)
-            return msg("checkFormResult", "Nhập ID trước khi kiểm tra.", "bad");
+          const tpls = parseUrlsText($("templateUrls").value);
+          if (!tpls.length)
+            return msg(
+              "checkFormResult",
+              "Chưa tách được ID nào từ đường dẫn URL.",
+              "bad",
+            );
           $("checkFormBtn").disabled = true;
-          $("checkFormBtn").textContent = "...";
-          const r = await checkStatus(id);
+          $("checkFormBtn").textContent = "Đang kiểm tra...";
+          const results = [];
+          for (const t of tpls) {
+            const r = await checkStatus(t.id);
+            const icon =
+              r.status === "live" ? "✓" : r.status === "dead" ? "✕" : "?";
+            results.push(`${icon} ${t.id}: ${r.message}`);
+          }
           $("checkFormBtn").disabled = false;
-          $("checkFormBtn").textContent = "Kiểm tra";
-          msg(
-            "checkFormResult",
-            r.message,
-            r.status === "live" ? "good" : r.status === "dead" ? "bad" : "warn",
-          );
+          $("checkFormBtn").textContent = "Kiểm tra các link";
+          msg("checkFormResult", results.join(" | "), "good");
         };
 
         $("recordForm").onsubmit = (e) => {
           e.preventDefault();
+          const templates = parseUrlsText($("templateUrls").value);
+          const songs = $("songs")
+            .value.split(/\r?\n/)
+            .map((s) => s.trim())
+            .filter(Boolean);
+          const rawUrlLines = $("templateUrls")
+            .value.split(/\r?\n/)
+            .map((s) => s.trim())
+            .filter(Boolean);
+
+          if (rawUrlLines.length && !templates.length) {
+            return msg(
+              "formMessage",
+              "Không tách được ID từ đường dẫn URL. Hãy dán URL đầy đủ dạng .../template-detail/...",
+              "bad",
+            );
+          }
+          if (!templates.length && !songs.length) {
+            return msg(
+              "formMessage",
+              "Vui lòng nhập ít nhất 1 đường dẫn mẫu hoặc tên bài hát.",
+              "bad",
+            );
+          }
+
+          const id = editingId || templates[0]?.id || "rec_" + Date.now();
           const r = clean({
-            id: $("templateId").value,
-            url: $("templateUrl").value,
+            id,
             category: $("category").value,
-            songs: $("songs").value.split(/\r?\n/),
+            songs,
+            templates,
             collectedAt: $("collectedAt").value,
             notes: $("notes").value,
           });
-          if (!/^\d+$/.test(r.id))
-            return msg("formMessage", "ID nên chỉ gồm chữ số.", "bad");
           const exists = records.find((x) => x.id === r.id);
-          if (
-            exists &&
-            editingId !== r.id &&
-            !confirm("ID đã tồn tại. Cập nhật?")
-          )
-            return;
           const item = { ...r, updatedAt: new Date().toISOString() };
           records = exists
             ? records.map((x) => (x.id === r.id ? item : x))
@@ -957,7 +1096,7 @@
           render();
           msg(
             "formMessage",
-            "Đã lưu vào máy. Vào tab Drive để đồng bộ lâu dài.",
+            `Đã lưu (${templates.length} mẫu/ID). Vào tab Drive để đồng bộ lâu dài.`,
             "good",
           );
         };
@@ -968,14 +1107,15 @@
           const r = records.find((x) => x.id === id);
           if (!r) return;
           editingId = id;
-          $("templateId").value = r.id;
-          $("templateId").readOnly = true;
-          $("templateUrl").value = r.url || "";
           $("category").value = r.category;
-          $("songs").value = (r.songs || []).join("\n");
           $("collectedAt").value = r.collectedAt || "";
+          $("songs").value = (r.songs || []).join("\n");
           $("notes").value = r.notes || "";
-          $("formTitle").textContent = "Chỉnh sửa mẫu";
+          $("templateUrls").value = getTemplates(r)
+            .map((t) => t.url)
+            .join("\n");
+          updateUrlPreview();
+          $("formTitle").textContent = "Chỉnh sửa bài / mẫu";
           $("saveButton").textContent = "Cập nhật";
           $("cancelEdit").classList.remove("hidden");
           msg("checkFormResult", "");
@@ -994,13 +1134,18 @@
                 : (r.songs || [])[0] || r.id || "",
             );
           return records
-            .filter(
-              (r) =>
-                (!cat || r.category === cat) &&
-                norm(
-                  [r.id, (r.songs || []).join(" "), r.notes].join(" "),
-                ).includes(q),
-            )
+            .filter((r) => {
+              const tpls = getTemplates(r);
+              const hay = norm(
+                [
+                  r.id,
+                  tpls.map((t) => `${t.id} ${t.url}`).join(" "),
+                  (r.songs || []).join(" "),
+                  r.notes,
+                ].join(" "),
+              );
+              return (!cat || r.category === cat) && hay.includes(q);
+            })
             .sort((a, b) =>
               sort === "date"
                 ? (b.collectedAt || "").localeCompare(a.collectedAt || "")
@@ -1029,7 +1174,7 @@
               ? "✓ Sống"
               : s.status === "dead"
                 ? "✕ Chết"
-                : "? Xem lại";
+                : "?";
           return `<span class="${cls}" title="${esc(s.message)}">${lbl}</span>`;
         };
 
@@ -1037,23 +1182,36 @@
           const list = getList();
           $("cards").innerHTML = list.length
             ? list
-                .map(
-                  (r) => `
-    <article class="item">
-      <div class="itemtop"><span class="pill">${esc(r.category)}</span><div style="display:flex;gap:6px;align-items:center">${badge(r.id)}<span class="meta">${esc(r.collectedAt || "")}</span></div></div>
-      <div class="id">ID: ${esc(r.id)}</div>
+                .map((r) => {
+                  const tpls = getTemplates(r);
+                  const tplHtml = tpls.length
+                    ? `<div class="tpl-list">${tpls
+                        .map(
+                          (t) => `<div class="tpl-row">
+                        <span class="tpl-id" title="${esc(t.url)}">${esc(t.id)}</span>
+                        <span class="tpl-btns">
+                          ${badge(t.id)}
+                          <button type="button" data-check="${esc(t.id)}">Check</button>
+                          <a href="${esc(t.url)}" target="_blank" rel="noopener">Mở ↗</a>
+                        </span>
+                      </div>`,
+                        )
+                        .join("")}</div>`
+                    : `<div class="meta" style="margin:6px 0">Chưa có link mẫu nào</div>`;
+                  return `<article class="item">
+      <div class="itemtop"><span class="pill">${esc(r.category)}</span><span class="meta">${esc(r.collectedAt || "")}</span></div>
       <div class="songs">${esc((r.songs || []).join("\n") || "Chưa có bài hát")}</div>
-      ${r.notes ? `<div class="meta" style="margin-bottom:6px">${esc(r.notes)}</div>` : ""}
-      <div class="meta"><a href="${esc(r.url || "https://www.capcut.com/template-detail/" + r.id)}" target="_blank" rel="noopener" style="color:var(--accent)">Mở CapCut ↗</a></div>
+      ${tplHtml}
+      ${r.notes ? `<div class="meta" style="margin-top:6px">${esc(r.notes)}</div>` : ""}
       <div class="itemactions">
-        <button data-check="${esc(r.id)}">Kiểm tra</button>
-        <button data-edit="${esc(r.id)}">Sửa</button>
+        <button data-edit="${esc(r.id)}">Sửa / Thêm link</button>
         <button class="danger" data-del="${esc(r.id)}">Xóa</button>
       </div>
-    </article>`,
-                )
+    </article>`;
+                })
                 .join("")
             : '<div class="empty">Không có mẫu phù hợp.</div>';
+
           $("cards")
             .querySelectorAll("[data-edit]")
             .forEach((b) => (b.onclick = () => editRecord(b.dataset.edit)));
@@ -1062,9 +1220,8 @@
             .forEach(
               (b) =>
                 (b.onclick = () => {
-                  if (!confirm("Xóa mẫu " + b.dataset.del + "?")) return;
+                  if (!confirm("Xóa bản ghi này?")) return;
                   records = records.filter((x) => x.id !== b.dataset.del);
-                  statusMap.delete(b.dataset.del);
                   saveLocal();
                   render();
                 }),
@@ -1080,14 +1237,14 @@
                   render();
                 }),
             );
+          const allTplIds = records.flatMap((r) =>
+            getTemplates(r).map((t) => t.id),
+          );
           $("totalCount").textContent = records.length;
+          $("tplTotalCount").textContent = allTplIds.length;
           $("trackCount").textContent = records.filter((r) =>
             TRACK_CATEGORIES.includes(r.category),
           ).length;
-          $("songCount").textContent = records.reduce(
-            (n, r) => n + (r.songs || []).length,
-            0,
-          );
           $("liveCount").textContent = [...statusMap.values()].filter(
             (s) => s.status === "live",
           ).length;
@@ -1098,20 +1255,24 @@
 
         $("checkAllButton").onclick = async () => {
           if (batchBusy) return;
-          const list = getList();
-          if (!list.length)
-            return msg("batchCheckMessage", "Không có mẫu nào.", "warn");
+          const ids = [
+            ...new Set(
+              getList().flatMap((r) => getTemplates(r).map((t) => t.id)),
+            ),
+          ];
+          if (!ids.length)
+            return msg("batchCheckMessage", "Không có mẫu (ID) nào.", "warn");
           batchBusy = true;
           $("checkAllButton").disabled = true;
           let live = 0,
             dead = 0,
             unk = 0;
-          for (let i = 0; i < list.length; i++) {
+          for (let i = 0; i < ids.length; i++) {
             msg(
               "batchCheckMessage",
-              `Đang kiểm tra ${i + 1}/${list.length}: ${list[i].id}...`,
+              `Đang kiểm tra ${i + 1}/${ids.length}: ${ids[i]}...`,
             );
-            const r = await checkStatus(list[i].id);
+            const r = await checkStatus(ids[i]);
             if (r.status === "live") live++;
             else if (r.status === "dead") dead++;
             else unk++;
@@ -1122,7 +1283,7 @@
           $("checkAllButton").disabled = false;
           msg(
             "batchCheckMessage",
-            `Xong ${list.length} mẫu · Sống: ${live} · Chết: ${dead} · Xem lại: ${unk}.`,
+            `Xong ${ids.length} mẫu · Sống: ${live} · Chết: ${dead} · Xem lại: ${unk}.`,
             "good",
           );
         };
@@ -1174,7 +1335,7 @@
             if (!r.ok) throw new Error(r.error || "Lưu thất bại");
             msg(
               "driveMessage",
-              `Đã đồng bộ ${records.length} mẫu lên Drive.`,
+              `Đã đồng bộ ${records.length} bài/bản ghi lên Drive.`,
               "good",
             );
           } catch (e) {
@@ -1188,7 +1349,7 @@
               throw new Error(r.error || "Dữ liệu không hợp lệ");
             if (
               !confirm(
-                `Tải ${r.records.length} mẫu từ Drive và thay thế danh sách hiện tại?`,
+                `Tải ${r.records.length} bản ghi từ Drive và thay thế danh sách hiện tại?`,
               )
             )
               return;
@@ -1197,7 +1358,7 @@
             render();
             msg(
               "driveMessage",
-              `Đã tải ${records.length} mẫu từ Drive.`,
+              `Đã tải ${records.length} bản ghi từ Drive.`,
               "good",
             );
           } catch (e) {
