@@ -106,7 +106,6 @@
         padding: 24px 16px 50px;
       }
 
-      /* Header */
       header.top {
         display: flex;
         justify-content: space-between;
@@ -170,7 +169,6 @@
         background: var(--danger);
       }
 
-      /* Desktop tabs & hidden mobile bottom nav */
       nav.tabs {
         display: flex;
         gap: 8px;
@@ -185,7 +183,6 @@
         display: none;
       }
 
-      /* Layout & panels */
       .page {
         display: none;
       }
@@ -240,7 +237,6 @@
         margin: 0;
       }
 
-      /* Preview pills in form */
       .preview-list {
         display: flex;
         flex-wrap: wrap;
@@ -258,7 +254,6 @@
         border-radius: 7px;
       }
 
-      /* Cards */
       .cards {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
@@ -422,7 +417,6 @@
         display: none !important;
       }
 
-      /* Mobile Layout (<= 760px) */
       @media (max-width: 760px) {
         body {
           padding-bottom: calc(
@@ -569,7 +563,6 @@
         <div class="status" id="connectionStatus">Chưa kết nối Drive</div>
       </header>
 
-      <!-- Desktop Navigation -->
       <nav class="tabs">
         <button class="tab active" data-tab="save">＋ Lưu mẫu</button>
         <button class="tab" data-tab="library">
@@ -578,7 +571,6 @@
         <button class="tab" data-tab="settings">Drive & Sao lưu</button>
       </nav>
 
-      <!-- TAB 1: LƯU MẪU -->
       <section class="page active" id="page-save">
         <div class="panel">
           <h2 id="formTitle">Thông tin bài / mẫu CapCut</h2>
@@ -635,7 +627,6 @@
         </div>
       </section>
 
-      <!-- TAB 2: KHO MẪU -->
       <section class="page" id="page-library">
         <div class="panel">
           <div class="lib-head">
@@ -674,7 +665,6 @@
         <div id="cards" class="cards"></div>
       </section>
 
-      <!-- TAB 3: DRIVE & SAO LƯU -->
       <section class="page" id="page-settings">
         <div class="grid">
           <div class="panel">
@@ -706,7 +696,6 @@
       </section>
     </div>
 
-    <!-- Mobile Bottom Navigation -->
     <nav class="bottom">
       <button class="active" data-tab="save">
         <span class="ico">＋</span><span>Lưu mẫu</span>
@@ -726,7 +715,7 @@
         const $ = (id) => document.getElementById(id);
         const DB_KEY = "otv_capcut_drive_local_v1";
         const DRIVE_ENDPOINT =
-          "https://script.google.com/macros/s/AKfycbyL3MZJeWOWDq7yVwV5eUa_xEXu7E12Hie-iYua9d2To0BHpjNE1RdwTM3EtL3Wnc_w/exec";
+          "https://script.google.com/macros/s/AKfycbzkb2z97sl48rcbdoo56duQUgavQyxV_3CUA_qta2x2OLZYhEiqwoAz8e4Omxg8D0Hh/exec";
         const DRIVE_FILE = "OTVGroup_CapCut_ID_Library.json";
         const TRACK_CATEGORIES = [
           "No.01 Manifest Yêu Đời",
@@ -828,17 +817,17 @@
 
         const getTemplates = (r) => {
           if (Array.isArray(r.templates) && r.templates.length) {
+            const seen = new Set();
             return r.templates
               .map((t) => {
                 const url = String(t.url || "").trim();
                 const id = String(t.id || extractIdFromUrl(url)).trim();
-                return id
-                  ? {
-                      id,
-                      url:
-                        url || `https://www.capcut.com/template-detail/${id}`,
-                    }
-                  : null;
+                if (!id || seen.has(id)) return null;
+                seen.add(id);
+                return {
+                  id,
+                  url: url || `https://www.capcut.com/template-detail/${id}`,
+                };
               })
               .filter(Boolean);
           }
@@ -960,6 +949,18 @@
           });
         }
 
+        const fingerprint = (recs) =>
+          (recs || [])
+            .map(
+              (r) =>
+                `${r.id}:${(r.templates || [])
+                  .map((t) => t.id)
+                  .sort()
+                  .join("+")}`,
+            )
+            .sort()
+            .join(",");
+
         async function callDrive(action, payload = {}) {
           const url = new URL(DRIVE_ENDPOINT);
           url.searchParams.set("action", action);
@@ -971,10 +972,7 @@
             headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify(payload),
           });
-          const want = (payload.records || [])
-            .map((r) => String(r.id))
-            .sort()
-            .join(",");
+          const want = fingerprint(payload.records || []);
           for (let i = 0; i < 3; i++) {
             await new Promise((r) => setTimeout(r, 1500));
             const cu = new URL(DRIVE_ENDPOINT);
@@ -984,15 +982,13 @@
             if (
               c?.ok &&
               Array.isArray(c.records) &&
-              c.records
-                .map((r) => String(r.id))
-                .sort()
-                .join(",") === want
-            )
+              fingerprint(c.records.map(clean)) === want
+            ) {
               return { ok: true, count: c.records.length };
+            }
           }
           throw new Error(
-            "Dữ liệu trên Drive chưa cập nhật. Kiểm tra lại Deploy (New version).",
+            "Drive chưa cập nhật đủ danh sách link/ID. Hãy Deploy lại bản New version trong Apps Script.",
           );
         }
 
